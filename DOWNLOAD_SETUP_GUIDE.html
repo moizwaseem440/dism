@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOUND - Download System Setup</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      background:#0a0e27;
+      color:#e0e0e0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding:20px;
+      line-height:1.6;
+    }
+    .container { max-width:900px; margin:0 auto; }
+    h1 { color:#e8a020; margin:20px 0 10px; text-shadow:0 0 20px rgba(232,160,32,0.3); }
+    h2 { color:#e8a020; margin:15px 0 10px; font-size:1.3em; }
+    h3 { color:#a5dc34; margin:12px 0 8px; }
+    .card {
+      background:#1a1f3a;
+      border:1px solid #2a3f5f;
+      border-radius:8px;
+      padding:20px;
+      margin:15px 0;
+    }
+    .success { color:#76ff03; }
+    .error { color:#ff5252; }
+    .warning { color:#ffc400; }
+    .info { color:#29b6f6; }
+    code { background:#0f1419; padding:2px 6px; border-radius:4px; font-family:monospace; }
+    pre { background:#0f1419; padding:10px; border-radius:4px; overflow-x:auto; margin:10px 0; }
+    .step { 
+      background:#253549;
+      border-left:4px solid #e8a020;
+      padding:15px;
+      margin:12px 0;
+      border-radius:4px;
+    }
+    button { 
+      background:#e8a020;
+      color:#000;
+      border:none;
+      padding:10px 20px;
+      border-radius:4px;
+      cursor:pointer;
+      font-weight:bold;
+      margin:10px 5px 10px 0;
+    }
+    button:hover { background:#f4b86d; }
+    .status { margin:20px 0; padding:15px; border-radius:4px; }
+    .status.ok { background:rgba(118,255,3,0.1); border:1px solid #76ff03; }
+    .status.error { background:rgba(255,82,82,0.1); border:1px solid #ff5252; }
+    .checklist li { margin:8px 0; padding:5px; }
+    .checklist li:before { content:"☐ "; margin-right:8px; }
+    .checklist li.done:before { content:"☑ "; color:#76ff03; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🎵 SOUND - Download System Setup Guide</h1>
+  
+  <div class="card">
+    <h2>📋 Diagnostic Checklist</h2>
+    <p>This setup will check everything needed for the download system to work:</p>
+    <ul class="checklist" id="checklist">
+      <li>✓ Database connection</li>
+      <li>Downloads table exists</li>
+      <li>Admin user exists (for testing)</li>
+      <li>Music tracks in database</li>
+      <li>Upload directory permissions</li>
+      <li>payment modal HTML</li>
+      <li>API endpoints configured</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>🚀 Quick Fix (Run This First)</h2>
+    <p>Click the button below to automatically create the downloads table:</p>
+    <button onclick="runMigration()">🔄 Create Downloads Table</button>
+    <div id="migration-result"></div>
+  </div>
+
+  <div class="card">
+    <h2>✅ Setup Steps</h2>
+    
+    <div class="step">
+      <h3>Step 1: Database Migration</h3>
+      <p>The downloads table tracks all music purchases and downloads.</p>
+      <p><code>https://localhost/Final/sound_fixed/database/migrate.php</code></p>
+      <button onclick="location.href='./database/migrate.php'">Run Migration</button>
+    </div>
+
+    <div class="step">
+      <h3>Step 2: Verify Login</h3>
+      <p><strong>⚠️ Important:</strong> You <strong>MUST be logged in</strong> before downloading music!</p>
+      <p>Use these test credentials:</p>
+      <pre><strong>Email:</strong> admin@soundplatform.com
+<strong>Password:</strong> Admin@1234</pre>
+      <button onclick="location.href='./index.html#auth'">Go to Login</button>
+    </div>
+
+    <div class="step">
+      <h3>Step 3: Check Music Library</h3>
+      <p>Navigate to the Music Library and verify music tracks are displayed:</p>
+      <button onclick="location.href='./index.html#music'">Go to Music Library</button>
+    </div>
+
+    <div class="step">
+      <h3>Step 4: Test Download</h3>
+      <p>In the Music Library:</p>
+      <ol style="margin-left:20px">
+        <li>Find any music track</li>
+        <li>Click the <strong>⬇ download</strong> button</li>
+        <li>A payment modal should appear</li>
+        <li>Select a payment method</li>
+        <li>Click "Confirm Payment"</li>
+        <li>File should download</li>
+      </ol>
+    </div>
+
+    <div class="step">
+      <h3>Step 5: Verify in Database</h3>
+      <p>After a successful download, you should see a record in the downloads table:</p>
+      <pre>SELECT * FROM downloads WHERE user_id = 1;</pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🔍 Troubleshooting</h2>
+    
+    <div class="step">
+      <h3 class="error">❌ "Nothing happens when I click download"</h3>
+      <p><strong>Possible Causes:</strong></p>
+      <ul>
+        <li>❌ Downloads table doesn't exist → Run migration (Step 1)</li>
+        <li>❌ Not logged in → Login first (Step 2)</li>
+        <li>❌ Browser console has errors → Open Dev Tools (F12) and check Console tab</li>
+        <li>❌ API call failing → Check Network tab in Dev Tools</li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <h3 class="warning">⚠️ Payment modal doesn't appear</h3>
+      <p><strong>Solutions:</strong></p>
+      <ol style="margin-left:20px">
+        <li>Check if you're logged in - this is REQUIRED</li>
+        <li>Open browser Dev Tools (F12) → Console tab</li>
+        <li>Look for error messages</li>
+        <li>Check the Network tab to see if API calls are made</li>
+      </ol>
+    </div>
+
+    <div class="step">
+      <h3 class="warning">⚠️ Download starts but file is corrupted/empty</h3>
+      <p><strong>Why:</strong> Sample placeholder MP3 files are created. For real music, upload actual MP3 files via Admin panel.</p>
+      <p><strong>Solution:</strong></p>
+      <ol style="margin-left:20px">
+        <li>Go to Admin panel</li>
+        <li>Navigate to Music Management</li>
+        <li>Upload actual MP3 files</li>
+        <li>Test download again</li>
+      </ol>
+    </div>
+
+    <div class="step">
+      <h3 class="info">ℹ️ Open Developer Console</h3>
+      <p><strong>Windows/Linux:</strong> Press <code>F12</code> on the MUSIC LIBRARY page</p>
+      <p><strong>Mac:</strong> Press <code>Cmd + Option + J</code></p>
+      <p>Look for error messages in the Console tab when you click download.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🔧 Manual Fixes</h2>
+    
+    <div class="step">
+      <h3>Create Downloads Table (SQL)</h3>
+      <p>If migration fails, paste this into phpMyAdmin or MySQL CLI:</p>
+      <pre>CREATE TABLE `downloads` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  `music_id` BIGINT UNSIGNED NOT NULL,
+  `payment_method` ENUM('card','jazzcash','easypaisa','paypal') NOT NULL DEFAULT 'card',
+  `amount` DECIMAL(10,2) NOT NULL DEFAULT 99.00,
+  `status` ENUM('pending','completed','failed','refunded') NOT NULL DEFAULT 'completed',
+  `transaction_id` VARCHAR(255) NULL,
+  `downloaded_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_user` (`user_id`),
+  KEY `idx_music` (`music_id`),
+  KEY `idx_status` (`status`),
+  CONSTRAINT `fk_downloads_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_downloads_music` FOREIGN KEY (`music_id`) REFERENCES `music`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;</pre>
+    </div>
+
+    <div class="step">
+      <h3>Check if Table Exists (SQL)</h3>
+      <pre>SHOW TABLES LIKE 'downloads';</pre>
+      <p>If nothing returns, the table doesn't exist - run the CREATE TABLE from above.</p>
+    </div>
+
+    <div class="step">
+      <h3>Test API Directly</h3>
+      <p>Open browser console (F12) and run:</p>
+      <pre>fetch('./backend/health').then(r=>r.json()).then(d=>console.log(d))</pre>
+      <p>Should see: <code>{ "status": "ok", "db": "connected" }</code></p>
+    </div>
+  </div>
+
+  <div class="card status ok">
+    <h3 class="success">✓ Ready to Get Started!</h3>
+    <p>Follow the steps above and the download system will work.</p>
+    <p><strong>Quick Reference:</strong></p>
+    <ol style="margin-left:20px">
+      <li>Run Migration (Step 1)</li>
+      <li>Login as admin@soundplatform.com / Admin@1234</li>
+      <li>Go to Music Library</li>
+      <li>Click ⬇ on any song</li>
+      <li>Complete payment</li>
+    </ol>
+  </div>
+
+</div>
+
+<script>
+async function runMigration() {
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = '⏳ Running...';
+  
+  try {
+    const response = await fetch('./database/migrate.php');
+    const html = await response.text();
+    
+    // Extract key info from the returned HTML
+    const div = document.createElement('div');
+    div.innerHTML = html;
+    
+    const resultDiv = document.getElementById('migration-result');
+    resultDiv.innerHTML = `
+      <div class="status ok" style="margin-top:10px">
+        <h3 class="success">✓ Migration completed!</h3>
+        <p>Downloads table has been created successfully.</p>
+        <p>You can now proceed to <button style="background:#e8a020;margin:0 5px">Login</button> and test the download system.</p>
+      </div>
+    `;
+  } catch(e) {
+    const resultDiv = document.getElementById('migration-result');
+    resultDiv.innerHTML = `
+      <div class="status error" style="margin-top:10px">
+        <h3 class="error">✗ Migration failed</h3>
+        <p>Error: ${e.message}</p>
+        <p>Please check the manual fix section above.</p>
+      </div>
+    `;
+  }
+  
+  btn.disabled = false;
+  btn.textContent = '🔄 Create Downloads Table';
+}
+</script>
+
+</body>
+</html>

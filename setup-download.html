@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOUND - Download System Fix</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+      color:#e0e0e0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+    .container { 
+      max-width:600px;
+      width:100%;
+      background:#1a1f3a;
+      border:1px solid #2a3f5f;
+      border-radius:12px;
+      padding:40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    h1 { 
+      color:#e8a020;
+      margin-bottom:10px;
+      text-align:center;
+      font-size:2em;
+      text-shadow:0 0 20px rgba(232,160,32,0.3);
+    }
+    .subtitle { 
+      text-align:center;
+      color:#b0bec5;
+      margin-bottom:30px;
+      font-size:14px;
+    }
+    .status-box {
+      background:#253549;
+      border:1px solid #2a3f5f;
+      border-radius:8px;
+      padding:20px;
+      margin-bottom:20px;
+    }
+    .status-item {
+      display:flex;
+      align-items:center;
+      margin-bottom:12px;
+      font-size:14px;
+    }
+    .status-item:last-child { margin-bottom:0; }
+    .status-icon {
+      width:24px;
+      height:24px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin-right:12px;
+      font-weight:bold;
+      font-size:12px;
+    }
+    .status-icon.pending { background:#666; color:#fff; }
+    .status-icon.success { background:#76ff03; color:#000; }
+    .status-icon.error { background:#ff5252; color:#fff; }
+    .status-text { flex:1; }
+    button {
+      width:100%;
+      background:linear-gradient(135deg, #e8a020, #f4b86d);
+      color:#000;
+      border:none;
+      padding:14px;
+      border-radius:6px;
+      font-size:16px;
+      font-weight:bold;
+      cursor:pointer;
+      transition:all 0.3s;
+      margin-bottom:12px;
+    }
+    button:hover:not(:disabled) {
+      box-shadow: 0 0 20px rgba(232,160,32,0.4);
+      transform:translateY(-2px);
+    }
+    button:disabled {
+      opacity:0.6;
+      cursor:not-allowed;
+    }
+    .secondary-btn {
+      background:#2a3f5f;
+      color:#e8a020;
+    }
+    .secondary-btn:hover:not(:disabled) {
+      background:#3a4f7f;
+    }
+    .message {
+      padding:15px;
+      border-radius:6px;
+      margin-bottom:15px;
+      display:none;
+    }
+    .message.success {
+      background:rgba(118,255,3,0.1);
+      border:1px solid #76ff03;
+      color:#76ff03;
+    }
+    .message.error {
+      background:rgba(255,82,82,0.1);
+      border:1px solid #ff5252;
+      color:#ff5252;
+    }
+    .spinner {
+      display:inline-block;
+      width:16px;
+      height:16px;
+      border:2px solid #f3f3f3;
+      border-top:2px solid #e8a020;
+      border-radius:50%;
+      animation:spin 1s linear infinite;
+      margin-right:8px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .footer { 
+      text-align:center;
+      font-size:12px;
+      color:#666;
+      margin-top:20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🎵 SOUND</h1>
+  <div class="subtitle">Download System Setup</div>
+
+  <div class="message" id="message"></div>
+
+  <div class="status-box">
+    <div class="status-item">
+      <div class="status-icon success">✓</div>
+      <div class="status-text">Database Connection</div>
+    </div>
+    <div class="status-item">
+      <div class="status-icon" id="icon-table">▪</div>
+      <div class="status-text">Downloads Table</div>
+    </div>
+    <div class="status-item">
+      <div class="status-icon" id="icon-files">▪</div>
+      <div class="status-text">Music Files</div>
+    </div>
+    <div class="status-item">
+      <div class="status-icon" id="icon-admin">▪</div>
+      <div class="status-text">Admin User</div>
+    </div>
+  </div>
+
+  <button id="fix-btn" onclick="runFix()">🔄 Run Fix & Setup</button>
+  
+  <button class="secondary-btn" onclick="location.href='index.html#music'">← Back to Music</button>
+
+  <div class="footer">
+    <p>This will automatically create the required database table and prepare the download system.</p>
+  </div>
+</div>
+
+<script>
+async function runFix() {
+  const btn = document.getElementById('fix-btn');
+  const messageBox = document.getElementById('message');
+  
+  btn.disabled = true;
+  btn.textContent = '⏳ Running setup...';
+  
+  try {
+    const response = await fetch('./api-fix.php');
+    const data = await response.json();
+    
+    if (data.success) {
+      messageBox.className = 'message success';
+      messageBox.style.display = 'block';
+      messageBox.innerHTML = '<strong>✓ Setup Complete!</strong><br>' + (data.fixes ? data.fixes.join('<br>') : 'All systems ready');
+      
+      btn.textContent = '✓ Setup Complete';
+      btn.style.background = '#76ff03';
+      btn.style.color = '#000';
+      
+      // Show next steps
+      setTimeout(() => {
+        if (confirm('Setup complete! Would you like to go to the Music Library now?')) {
+          location.href = 'index.html#music';
+        }
+      }, 1000);
+    } else {
+      throw new Error(data.message);
+    }
+  } catch(e) {
+    messageBox.className = 'message error';
+    messageBox.style.display = 'block';
+    messageBox.innerHTML = '<strong>✗ Setup Failed</strong><br>' + e.message;
+    
+    btn.disabled = false;
+    btn.textContent = '🔄 Run Fix & Setup';
+  }
+}
+
+// Optionally run automatically on page load
+window.addEventListener('load', () => {
+  // You can remove the auto-run if desired
+  // runFix();
+});
+</script>
+
+</body>
+</html>

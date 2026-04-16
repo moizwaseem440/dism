@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SOUND - Function Test</title>
+  <style>
+    body { background:#0a0e27; color:#e0e0e0; font-family:Arial; padding:20px; }
+    .test { background:#1a1f3a; padding:15px; margin:10px 0; border-radius:8px; border-left:4px solid #e8a020; }
+    .pass { border-left-color:#76ff03; color:#76ff03; }
+    .fail { border-left-color:#ff5252; color:#ff5252; }
+    code { background:#0f1419; padding:2px 6px; display:inline-block; margin:5px 0; }
+  </style>
+</head>
+<body>
+
+<h1>🎵 SOUND - Function Test</h1>
+<p>Testing if all JavaScript functions are loaded correctly...</p>
+
+<div id="results"></div>
+
+<script src="public/js/app.js"></script>
+<script>
+const tests = [];
+
+// Test 1: App object exists
+tests.push({
+  name: 'App object exists',
+  test: () => typeof App === 'object' && App !== null
+});
+
+// Test 2: Key functions exist
+const functions = [
+  'init', 'playItem', 'toggleFav', 'initiateDownload', 
+  'closePaymentModal', 'processPayment', 'triggerDownload',
+  'openMediaModal', 'closeModal', 'setupModals', 'submitReview',
+  'renderMusic', 'renderMusicList', 'musicListItem', 'applyMusicFilters'
+];
+
+functions.forEach(fn => {
+  tests.push({
+    name: `Function: App.${fn}()`,
+    test: () => typeof App[fn] === 'function'
+  });
+});
+
+// Test 3: State exists
+tests.push({
+  name: 'App state initialized',
+  test: () => typeof App.state === 'object' && App.state.currentUser !== undefined
+});
+
+// Test 4: Modal elements exist
+tests.push({
+  name: 'Payment modal element exists',
+  test: () => document.getElementById('payment-modal-backdrop') !== null
+});
+
+tests.push({
+  name: 'Media modal element exists',
+  test: () => document.getElementById('media-modal') !== null
+});
+
+// Test 5: Music list container exists
+tests.push({
+  name: 'Music list container exists',
+  test: () => document.getElementById('music-grid') !== null
+});
+
+// Run all tests
+const resultsDiv = document.getElementById('results');
+let passCount = 0, failCount = 0;
+
+tests.forEach(t => {
+  const passed = t.test();
+  if (passed) passCount++; else failCount++;
+  
+  const div = document.createElement('div');
+  div.className = `test ${passed ? 'pass' : 'fail'}`;
+  div.innerHTML = `<strong>${passed ? '✓' : '✗'}</strong> ${t.name}`;
+  resultsDiv.appendChild(div);
+});
+
+// Summary
+const summary = document.createElement('div');
+summary.style.marginTop = '20px';
+summary.style.padding = '15px';
+summary.style.backgroundColor = '#253549';
+summary.style.borderRadius = '8px';
+summary.innerHTML = `
+  <strong>Results:</strong> ${passCount} passed, ${failCount} failed<br>
+  ${failCount === 0 ? '<span style="color:#76ff03">✓ All tests passed! System is ready.</span>' : '<span style="color:#ff5252">✗ Some tests failed. Check above for details.</span>'}
+`;
+resultsDiv.appendChild(summary);
+
+// If all passed, show next steps
+if (failCount === 0) {
+  const nextSteps = document.createElement('div');
+  nextSteps.style.marginTop = '20px';
+  nextSteps.style.padding = '15px';
+  nextSteps.style.backgroundColor = '#1a2f4a';
+  nextSteps.style.borderRadius = '8px';
+  nextSteps.innerHTML = `
+    <h3>✓ Ready to Test!</h3>
+    <ol>
+      <li><a href="index.html#auth" style="color:#e8a020">Login</a> with: admin@soundplatform.com / Admin@1234</li>
+      <li>Go to <a href="index.html#music" style="color:#e8a020">Music Library</a></li>
+      <li>Try downloading, liking, and viewing info for songs</li>
+      <li>Open browser console (F12) to see debug messages</li>
+    </ol>
+  `;
+  resultsDiv.appendChild(nextSteps);
+}
+
+</script>
+
+</body>
+</html>
